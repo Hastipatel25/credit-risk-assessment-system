@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <h1><i class="bi bi-clock-history me-2"></i>Assessment History</h1>
+    <p>Review all previously completed credit risk assessments</p>
+</div>
+
+<!-- History Card -->
+<div class="row justify-content-center">
+    <div class="col-lg-12">
+        <div class="card fade-in">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history me-2" style="color: var(--accent);"></i>Previous Assessments
+                </h5>
+                <span class="badge" style="background: rgba(0,188,212,0.15); color: var(--accent); font-size: 0.8rem; padding: 0.5rem 1rem; border-radius: 50px;">
+                    {{ assessments|length }} Record{{ assessments|length|pluralize:"s" }}
+                </span>
+            </div>
+            <div class="card-body">
+                {% if assessments %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="bi bi-calendar3 me-1"></i>Date</th>
+                                <th><i class="bi bi-person me-1"></i>Applicant</th>
+                                <th><i class="bi bi-hash me-1"></i>Age</th>
+                                <th><i class="bi bi-currency-rupee me-1"></i>Income</th>
+                                <th><i class="bi bi-cash-stack me-1"></i>Loan Amount</th>
+                                <th><i class="bi bi-shield-check me-1"></i>Risk Level</th>
+                                <th><i class="bi bi-graph-up me-1"></i>Probability</th>
+                                <th><i class="bi bi-eye me-1"></i>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in assessments %}
+                            <tr>
+                                <td>{{ a.created_at|date:"M d, Y" }}</td>
+                                <td>{% if a.name %}{{ a.name }}{% else %}N/A{% endif %}</td>
+                                <td>{{ a.age }}</td>
+                                <td>₹{{ a.income|floatformat:0 }}</td>
+                                <td>₹{{ a.loan_amnt|floatformat:0 }}</td>
+                                <td>
+                                    {% if a.predicted_risk == 'LOW' %}
+                                    <span class="risk-pill risk-pill-low">LOW RISK</span>
+                                    {% elif a.predicted_risk == 'MEDIUM' %}
+                                    <span class="risk-pill risk-pill-medium">MEDIUM RISK</span>
+                                    {% else %}
+                                    <span class="risk-pill risk-pill-high">HIGH RISK</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ a.default_probability|floatformat:1 }}%</td>
+                                <td>
+                                    <a href="/result/{{ a.id }}/" class="btn btn-sm btn-outline-light">
+                                        <i class="bi bi-eye me-1"></i>View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 3rem; color: var(--text-secondary); opacity: 0.5;"></i>
+                    <h5 class="mt-3" style="color: var(--text-secondary);">No Assessments Yet</h5>
+                    <p style="color: var(--text-secondary); opacity: 0.7;">Start by performing your first credit risk assessment.</p>
+                    <a href="/" class="btn btn-primary mt-2">
+                        <i class="bi bi-plus-circle me-2"></i>New Assessment
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Bottom Action Button -->
+        {% if assessments %}
+        <div class="text-center mt-4 mb-4">
+            <a href="/" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>New Assessment
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

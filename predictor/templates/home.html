@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <h1><i class="bi bi-cpu me-2"></i>Credit Risk Assessment</h1>
+    <p>Enter applicant details for AI-powered risk profiling</p>
+</div>
+
+<!-- Error Message -->
+{% if error_message %}
+<div class="row justify-content-center mb-4">
+    <div class="col-lg-10">
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div>{{ error_message }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Assessment Form Card -->
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-person-vcard me-2" style="color: var(--accent);"></i>Applicant Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="riskForm">
+                    {% csrf_token %}
+
+                    <!-- Row 1: Name & Age -->
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="bi bi-person me-1"></i>Applicant Name
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                            <div class="error-message">
+                                {% for error in form.name.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.person_age.id_for_label }}" class="form-label">
+                                <i class="bi bi-calendar3 me-1"></i>Age
+                            </label>
+                            {{ form.person_age }}
+                            {% if form.person_age.errors %}
+                            <div class="error-message">
+                                {% for error in form.person_age.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Annual Income & Employment Length -->
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="{{ form.person_income.id_for_label }}" class="form-label">
+                                <i class="bi bi-currency-rupee me-1"></i>Annual Income
+                            </label>
+                            {{ form.person_income }}
+                            {% if form.person_income.errors %}
+                            <div class="error-message">
+                                {% for error in form.person_income.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.person_emp_length.id_for_label }}" class="form-label">
+                                <i class="bi bi-briefcase me-1"></i>Employment Length (years)
+                            </label>
+                            {{ form.person_emp_length }}
+                            {% if form.person_emp_length.errors %}
+                            <div class="error-message">
+                                {% for error in form.person_emp_length.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Home Ownership & Loan Intent -->
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="{{ form.person_home_ownership.id_for_label }}" class="form-label">
+                                <i class="bi bi-house me-1"></i>Home Ownership
+                            </label>
+                            {{ form.person_home_ownership }}
+                            {% if form.person_home_ownership.errors %}
+                            <div class="error-message">
+                                {% for error in form.person_home_ownership.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.loan_intent.id_for_label }}" class="form-label">
+                                <i class="bi bi-bullseye me-1"></i>Loan Intent
+                            </label>
+                            {{ form.loan_intent }}
+                            {% if form.loan_intent.errors %}
+                            <div class="error-message">
+                                {% for error in form.loan_intent.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Loan Grade, Loan Amount, Interest Rate -->
+                    <div class="row mb-3">
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <label for="{{ form.loan_grade.id_for_label }}" class="form-label">
+                                <i class="bi bi-award me-1"></i>Loan Grade
+                            </label>
+                            {{ form.loan_grade }}
+                            {% if form.loan_grade.errors %}
+                            <div class="error-message">
+                                {% for error in form.loan_grade.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <label for="{{ form.loan_amnt.id_for_label }}" class="form-label">
+                                <i class="bi bi-cash-stack me-1"></i>Loan Amount
+                            </label>
+                            {{ form.loan_amnt }}
+                            {% if form.loan_amnt.errors %}
+                            <div class="error-message">
+                                {% for error in form.loan_amnt.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.loan_int_rate.id_for_label }}" class="form-label">
+                                <i class="bi bi-percent me-1"></i>Interest Rate
+                            </label>
+                            {{ form.loan_int_rate }}
+                            {% if form.loan_int_rate.errors %}
+                            <div class="error-message">
+                                {% for error in form.loan_int_rate.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Row 5: Loan % of Income, Historical Default, Credit History Length -->
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <label for="{{ form.loan_percent_income.id_for_label }}" class="form-label">
+                                <i class="bi bi-pie-chart me-1"></i>Loan % of Income
+                            </label>
+                            {{ form.loan_percent_income }}
+                            {% if form.loan_percent_income.errors %}
+                            <div class="error-message">
+                                {% for error in form.loan_percent_income.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <label for="{{ form.cb_person_default_on_file.id_for_label }}" class="form-label">
+                                <i class="bi bi-file-earmark-x me-1"></i>Historical Default
+                            </label>
+                            {{ form.cb_person_default_on_file }}
+                            {% if form.cb_person_default_on_file.errors %}
+                            <div class="error-message">
+                                {% for error in form.cb_person_default_on_file.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.cb_person_cred_hist_length.id_for_label }}" class="form-label">
+                                <i class="bi bi-hourglass-split me-1"></i>Credit History Length (years)
+                            </label>
+                            {{ form.cb_person_cred_hist_length }}
+                            {% if form.cb_person_cred_hist_length.errors %}
+                            <div class="error-message">
+                                {% for error in form.cb_person_cred_hist_length.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cpu me-2"></i>Analyze Risk
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Spinner Overlay -->
+<div class="spinner-overlay" id="spinnerOverlay">
+    <div class="spinner-border text-info" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <div class="spinner-text">Analyzing credit risk...</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('riskForm').addEventListener('submit', function() {
+        document.getElementById('spinnerOverlay').classList.add('active');
+    });
+</script>
+{% endblock %}

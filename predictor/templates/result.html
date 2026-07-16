@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <h1><i class="bi bi-file-earmark-bar-graph me-2"></i>Risk Assessment Report</h1>
+    <p>AI-generated credit risk analysis for the applicant</p>
+</div>
+
+<!-- Main Result Card -->
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card fade-in {{ risk_class }}">
+            <div class="card-body">
+
+                <!-- Risk Badge -->
+                <div class="text-center mb-4">
+                    <h6 class="text-uppercase mb-3" style="color: var(--text-secondary); letter-spacing: 2px; font-size: 0.85rem;">
+                        <i class="bi bi-shield-fill-check me-1"></i>Risk Verdict
+                    </h6>
+                    <span class="risk-badge">{{ assessment.predicted_risk }}</span>
+                </div>
+
+                <!-- Probability Display -->
+                <div class="text-center mb-2">
+                    <p class="mb-1" style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">
+                        Default Probability
+                    </p>
+                    <div class="probability-display {% if risk_class == 'low-risk' %}prob-low{% elif risk_class == 'medium-risk' %}prob-medium{% else %}prob-high{% endif %}">
+                        {{ assessment.default_probability|floatformat:1 }}%
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-8">
+                        <div class="progress">
+                            <div class="progress-bar {% if risk_class == 'low-risk' %}progress-bar-low{% elif risk_class == 'medium-risk' %}progress-bar-medium{% else %}progress-bar-high{% endif %}"
+                                 role="progressbar"
+                                 style="width: {{ assessment.default_probability }}%;"
+                                 aria-valuenow="{{ assessment.default_probability }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Advice Section -->
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h6 class="mb-3" style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">
+                            <i class="bi bi-lightbulb me-1"></i>Officer Recommendation
+                        </h6>
+                        <div class="advice-card {% if risk_class == 'low-risk' %}advice-low{% elif risk_class == 'medium-risk' %}advice-medium{% else %}advice-high{% endif %}">
+                            <p class="mb-0" style="line-height: 1.7;">{{ assessment.advice_text }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Applicant Details Table -->
+                <h6 class="mb-3" style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="bi bi-person-lines-fill me-1"></i>Applicant Details
+                </h6>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i class="bi bi-person me-2" style="color: var(--accent);"></i>Applicant Name</td>
+                                <td>{% if assessment.name %}{{ assessment.name }}{% else %}N/A{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-calendar3 me-2" style="color: var(--accent);"></i>Age</td>
+                                <td>{{ assessment.age }} years</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-currency-rupee me-2" style="color: var(--accent);"></i>Annual Income</td>
+                                <td>₹{{ assessment.income|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-house me-2" style="color: var(--accent);"></i>Home Ownership</td>
+                                <td>{{ assessment.home_ownership }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-briefcase me-2" style="color: var(--accent);"></i>Employment Length</td>
+                                <td>{{ assessment.emp_length }} years</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-bullseye me-2" style="color: var(--accent);"></i>Loan Intent</td>
+                                <td>{{ assessment.loan_intent }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-award me-2" style="color: var(--accent);"></i>Loan Grade</td>
+                                <td>{{ assessment.loan_grade }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-cash-stack me-2" style="color: var(--accent);"></i>Loan Amount</td>
+                                <td>₹{{ assessment.loan_amnt|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-percent me-2" style="color: var(--accent);"></i>Interest Rate</td>
+                                <td>{{ assessment.loan_int_rate }}%</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-pie-chart me-2" style="color: var(--accent);"></i>Loan % of Income</td>
+                                <td>{{ assessment.loan_percent_income }}%</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-file-earmark-x me-2" style="color: var(--accent);"></i>Historical Default</td>
+                                <td>{{ assessment.cb_person_default_on_file }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-hourglass-split me-2" style="color: var(--accent);"></i>Credit History Length</td>
+                                <td>{{ assessment.cb_person_cred_hist_length }} years</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Chart Section -->
+                {% if chart_base64 %}
+                <h6 class="mb-3" style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="bi bi-bar-chart-line me-1"></i>Loan-to-Income Comparison
+                </h6>
+                <div class="chart-container text-center mb-3">
+                    <img src="data:image/png;base64,{{ chart_base64 }}" alt="Loan-to-Income Comparison Chart" class="img-fluid">
+                </div>
+                <div class="alert alert-info mt-2" role="alert" style="background: rgba(0, 188, 212, 0.08); border: 1px solid rgba(0, 188, 212, 0.2); color: var(--text-secondary);">
+                    <i class="bi bi-info-circle-fill me-2" style="color: var(--accent);"></i>
+                    <strong>Chart Interpretation:</strong> This chart compares the applicant's requested loan amount as a percentage of their annual income (currently <strong>{{ assessment.loan_percent_income }}%</strong>) against the historical average loan-to-income ratio of borrowers in our credit registry (<strong>16.95%</strong>). A ratio below the dataset average represents a conservative debt burden, whereas a ratio significantly above it (typically over 30%) indicates a highly leveraged applicant with a statistically elevated default risk.
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="text-center mt-4 mb-4">
+            <a href="/" class="btn btn-primary me-3">
+                <i class="bi bi-plus-circle me-2"></i>Assess Another
+            </a>
+            <a href="/history/" class="btn btn-outline-light">
+                <i class="bi bi-clock-history me-2"></i>View History
+            </a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
